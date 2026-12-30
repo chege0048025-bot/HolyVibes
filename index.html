@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>HolyVibe — Bible Study, Prayer &amp; Trivia</title>
+    <meta
+      name="description"
+      content="Grow in faith, discover Scripture, build a daily prayer habit, and play interactive Bible trivia with friends—ready offline."
+    />
+    <meta property="og:title" content="HolyVibe — Bible Study, Prayer & Trivia" />
+    <meta
+      property="og:description"
+      content="Grow in faith, discover Scripture, build a daily prayer habit, and play interactive Bible trivia with friends—ready offline."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#7515E8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HolyVibe" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Sync dark mode before first paint to prevent light/dark flash on app launch
+      (function () {
+        try {
+          var raw = localStorage.getItem('holy_vibe_profile_v1');
+          var dark = false;
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p.darkMode === 'boolean') dark = p.darkMode;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            dark = true;
+          }
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      #hv-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(255, 138, 50, 0.24), transparent 46%),
+          radial-gradient(circle at 80% 15%, rgba(214, 43, 234, 0.22), transparent 48%),
+          radial-gradient(circle at 50% 90%, rgba(117, 21, 232, 0.22), transparent 52%),
+          #FFF9F6;
+        color: #171321;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        transition: opacity 0.42s ease, transform 0.42s ease;
+      }
+      html.dark #hv-splash {
+        background:
+          radial-gradient(circle at 20% 20%, rgba(255, 138, 50, 0.16), transparent 46%),
+          radial-gradient(circle at 80% 15%, rgba(214, 43, 234, 0.24), transparent 48%),
+          radial-gradient(circle at 50% 90%, rgba(117, 21, 232, 0.34), transparent 52%),
+          #110C1D;
+        color: #F8F4FF;
+      }
+      #hv-splash.hv-splash-done {
+        opacity: 0;
+        transform: scale(1.02);
+        pointer-events: none;
+      }
+      .hv-splash-emblem {
+        width: 76px;
+        height: 76px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #7515E8 0%, #D62BEA 55%, #FF8A32 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 18px 42px -12px rgba(117, 21, 232, 0.55);
+        animation: hv-float 2.2s ease-in-out infinite;
+      }
+      .hv-splash-title {
+        margin: 18px 0 6px;
+        font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .hv-splash-sub {
+        margin: 0;
+        font-size: 13.5px;
+        opacity: 0.72;
+        max-width: 260px;
+        line-height: 1.45;
+      }
+      .hv-splash-bar {
+        margin-top: 22px;
+        width: 156px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(117, 21, 232, 0.16);
+        overflow: hidden;
+      }
+      html.dark .hv-splash-bar {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .hv-splash-bar > span {
+        display: block;
+        height: 100%;
+        width: 45%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7515E8, #D62BEA, #FF8A32);
+        animation: hv-slide 1.15s ease-in-out infinite;
+      }
+      @keyframes hv-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes hv-slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hv-splash-emblem, .hv-splash-bar > span { animation: none; }
+      }
+    </style>
+  </head>
+  <body class="bg-[#FFF9F6] text-[#171321] dark:bg-[#110C1D] dark:text-[#F8F4FF] antialiased selection:bg-[#7515E8]/20 selection:text-[#4B168D] dark:selection:bg-[#B51CE9]/35 dark:selection:text-white">
+    <div id="hv-splash" role="status" aria-live="polite" aria-label="Loading HolyVibe">
+      <div class="hv-splash-emblem" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5L13.7 8.4L19.5 10L13.7 11.6L12 17.5L10.3 11.6L4.5 10L10.3 8.4L12 2.5Z" fill="#FFFFFF" />
+          <path d="M12 14.5V21.5M9.2 18.2H14.8" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="hv-splash-title">HolyVibe</p>
+      <p class="hv-splash-sub">Preparing your daily sanctuary of Scripture, prayer &amp; joy…</p>
+      <div class="hv-splash-bar" aria-hidden="true"><span></span></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,827 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Core student profile for HolyVibe storing tier, XP progression, talents, streak, daily rhythm, and theme preference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID or guest identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "avatarEmoji": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["explorer", "trailblazer", "scholar"]
+        },
+        "xp": { "type": "integer" },
+        "talents": { "type": "integer" },
+        "streakCount": { "type": "integer" },
+        "weeklyStreak": { "type": "integer" },
+        "weeklyXp": { "type": "integer" },
+        "prayersOffered": { "type": "integer" },
+        "answeredPrayersCount": { "type": "integer" },
+        "duelWins": { "type": "integer" },
+        "squadCode": { "type": "string", "maxLength": 8 },
+        "completedBooks": { "type": "array" },
+        "completedQuests": { "type": "array" },
+        "completedChapters": { "type": "array" },
+        "savedStories": { "type": "array" },
+        "memorizedVerses": { "type": "array" },
+        "dailyRhythm": { "type": "object" },
+        "dailyRhythmDate": { "type": "string", "maxLength": 16 },
+        "darkMode": { "type": "boolean" },
+        "soundMuted": { "type": "boolean" },
+        "onboarded": { "type": "boolean" },
+        "authMode": { "type": "string", "enum": ["google", "email", "guest"] },
+        "schemaVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarEmoji",
+        "tier",
+        "xp",
+        "talents",
+        "streakCount",
+        "completedBooks",
+        "dailyRhythm",
+        "darkMode"
+      ]
+    },
+    "VerseHighlight": {
+      "title": "VerseHighlight",
+      "description": "Personal Bible verse color highlight stored under the student's account.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "book": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "chapter": { "type": "integer" },
+        "verseNumber": { "type": "integer" },
+        "color": { "type": "string", "enum": ["gold", "sage", "coral", "amethyst"] },
+        "verseText": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "book", "chapter", "verseNumber", "color", "verseText", "updatedAt"]
+    },
+    "PersonalPrayer": {
+      "title": "PersonalPrayer",
+      "description": "Private prayer journal entry stored strictly under the student's profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "category": { "type": "string", "enum": ["Exams", "Family", "Faith", "Healing", "Guidance"] },
+        "status": { "type": "string", "enum": ["praying", "answered"] },
+        "testimonyNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "answeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "text", "category", "status", "createdAt"]
+    },
+    "QuizAttemptDoc": {
+      "title": "QuizAttemptDoc",
+      "description": "Private record of a completed solo, daily, or multiplayer quiz session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "expert"] },
+        "timed": { "type": "boolean" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "accuracyPct": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "earnedXp": { "type": "integer" },
+        "earnedTalents": { "type": "integer" },
+        "mode": { "type": "string", "enum": ["solo", "daily", "multiplayer"] },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "topic", "difficulty", "totalQuestions", "correctCount", "accuracyPct", "earnedXp", "earnedTalents", "mode", "completedAt"]
+    },
+    "BookmarkDoc": {
+      "title": "BookmarkDoc",
+      "description": "Saved bookmark for a verse, devotional, story, or character.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["verse", "devotional", "story", "character", "location"] },
+        "itemRef": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "itemType", "itemRef", "createdAt"]
+    },
+    "CompletedStoryDoc": {
+      "title": "CompletedStoryDoc",
+      "description": "Completion record referencing a story in /bibleStories.",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "xpAwarded": { "type": "integer" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyId", "uid", "completedAt"]
+    },
+    "DevotionalHistoryDoc": {
+      "title": "DevotionalHistoryDoc",
+      "description": "Completed devotional record and private journal note.",
+      "type": "object",
+      "properties": {
+        "devotionalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "bookmarked": { "type": "boolean" },
+        "journalText": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["devotionalId", "uid", "completed", "updatedAt"]
+    },
+    "PrayerReflectionDoc": {
+      "title": "PrayerReflectionDoc",
+      "description": "Private guided prayer reflection entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "focusLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "focusLabel", "text", "createdAt"]
+    },
+    "MemorisationProgressDoc": {
+      "title": "MemorisationProgressDoc",
+      "description": "Spaced-repetition review state for a single memory verse.",
+      "type": "object",
+      "properties": {
+        "verseId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "repetitions": { "type": "integer" },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "attemptCount": { "type": "integer" },
+        "nextReviewIso": { "type": "string", "maxLength": 40 },
+        "lastReviewedIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["verseId", "uid", "repetitions", "intervalDays", "easeFactor", "nextReviewIso"]
+    },
+    "ChallengeProgressDoc": {
+      "title": "ChallengeProgressDoc",
+      "description": "User progress days for a structured spiritual or prayer challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completedDays": { "type": "array" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "uid", "completedDays", "completed", "updatedAt"]
+    },
+    "UserAchievementDoc": {
+      "title": "UserAchievementDoc",
+      "description": "Achievement unlocked by the user.",
+      "type": "object",
+      "properties": {
+        "achievementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["achievementId", "uid", "unlockedAt"]
+    },
+    "ReadingHistoryDoc": {
+      "title": "ReadingHistoryDoc",
+      "description": "Record of a Bible chapter read by the user.",
+      "type": "object",
+      "properties": {
+        "chapterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "book": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "chapter": { "type": "integer" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chapterId", "uid", "book", "chapter", "readAt"]
+    },
+    "BibleQuestion": {
+      "title": "BibleQuestion",
+      "description": "Scalable Bible trivia question supporting 10,000+ records, 50 categories, 5 levels, and 18 formats.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "categorySlug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "book": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "reference": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Easy", "Intermediate", "Advanced", "Expert"] },
+        "difficultyLevel": { "type": "integer" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "multiple_choice", "true_false", "fill_blank", "who_am_i", "who_said_it",
+            "identify_character", "complete_scripture", "arrange_events", "match_characters",
+            "match_books", "identify_book", "biblical_geography", "scenario",
+            "passage_interpretation", "chronological", "image_identification",
+            "scripture_reference", "find_incorrect"
+          ]
+        },
+        "question": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "normalizedQuestion": { "type": "string", "maxLength": 500 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "explanation": { "type": "string", "minLength": 15, "maxLength": 1200 },
+        "context": { "type": "string", "maxLength": 600 },
+        "tags": { "type": "array" },
+        "source": { "type": "string", "enum": ["curated_builtin", "legacy_fallback", "cms_custom", "cms_import"] },
+        "verificationStatus": { "type": "string", "enum": ["verified", "draft", "needs_review"] },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "version": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "category", "book", "reference", "difficulty", "difficultyLevel",
+        "type", "question", "options", "correctAnswer", "explanation", "status"
+      ]
+    },
+    "QuestionCategoryDoc": {
+      "title": "QuestionCategoryDoc",
+      "description": "Metadata document for each of the 50 official Bible trivia categories.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "group": { "type": "string", "enum": ["Old Testament", "New Testament", "Characters, History & Geography", "Christian Living & Formation"] },
+        "order": { "type": "integer" },
+        "questionCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "name", "group", "order", "status"]
+    },
+    "BibleStoryDoc": {
+      "title": "BibleStoryDoc",
+      "description": "Illustrated Bible story with linked characters, lessons, key verses, and media references.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testament": { "type": "string", "enum": ["Old", "New"] },
+        "order": { "type": "integer" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "reference": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "readingMinutes": { "type": "integer" },
+        "intro": { "type": "string", "maxLength": 600 },
+        "coverImageAssetId": { "type": "string", "maxLength": 128 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "coverGradient": { "type": "string", "maxLength": 120 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "motif": { "type": "string", "maxLength": 32 },
+        "animationVariant": { "type": "string", "maxLength": 32 },
+        "narrative": { "type": "array" },
+        "creativeNote": { "type": "string", "maxLength": 600 },
+        "characters": { "type": "array" },
+        "relatedCharacterIds": { "type": "array" },
+        "lessons": { "type": "array" },
+        "keyVerses": { "type": "array" },
+        "reflectionQuestions": { "type": "array" },
+        "triviaTopic": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "version": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "testament", "order", "title", "reference", "readingMinutes", "narrative", "status"]
+    },
+    "BibleCharacterDoc": {
+      "title": "BibleCharacterDoc",
+      "description": "Structured Bible character study linked to stories and Scripture references.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 40 },
+        "testament": { "type": "string", "enum": ["Old", "New"] },
+        "role": { "type": "string", "maxLength": 120 },
+        "keyTrait": { "type": "string", "maxLength": 80 },
+        "background": { "type": "string", "maxLength": 800 },
+        "familyContext": { "type": "string", "maxLength": 400 },
+        "keyEvents": { "type": "array" },
+        "strengths": { "type": "array" },
+        "failuresAndLessons": { "type": "string", "maxLength": 800 },
+        "contributions": { "type": "string", "maxLength": 600 },
+        "references": { "type": "array" },
+        "relatedStoryIds": { "type": "array" },
+        "reflectionQuestions": { "type": "array" },
+        "portraitAssetId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "testament", "role", "keyTrait", "status"]
+    },
+    "BibleBookDoc": {
+      "title": "BibleBookDoc",
+      "description": "Overview metadata for each of the 66 books of the Bible.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "testament": { "type": "string", "enum": ["Old", "New"] },
+        "order": { "type": "integer" },
+        "chapters": { "type": "integer" },
+        "category": { "type": "string", "maxLength": 60 },
+        "theme": { "type": "string", "maxLength": 200 },
+        "keyRef": { "type": "string", "maxLength": 60 },
+        "author": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "testament", "order", "chapters", "status"]
+    },
+    "BibleEventDoc": {
+      "title": "BibleEventDoc",
+      "description": "Chronological timeline event across the 11 biblical eras.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "testament": { "type": "string", "enum": ["Old", "New"] },
+        "eraLabel": { "type": "string", "maxLength": 40 },
+        "order": { "type": "integer" },
+        "approxPeriod": { "type": "string", "maxLength": 60 },
+        "reference": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "characters": { "type": "array" },
+        "linkedStoryId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "testament", "eraLabel", "reference", "summary", "status"]
+    },
+    "BiblicalLocationDoc": {
+      "title": "BiblicalLocationDoc",
+      "description": "Bible World Atlas location with schematic map coordinates and linked reading/trivia.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ancientTitle": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "maxLength": 60 },
+        "testament": { "type": "string", "enum": ["Old Testament", "New Testament", "Both"] },
+        "description": { "type": "string", "maxLength": 600 },
+        "biblicalSignificance": { "type": "string", "maxLength": 800 },
+        "historicalContext": { "type": "string", "maxLength": 800 },
+        "keyEvents": { "type": "array" },
+        "keyPeople": { "type": "array" },
+        "scriptureRefs": { "type": "array" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "triviaTopic": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "name", "region", "testament", "description", "status"]
+    },
+    "DevotionalDoc": {
+      "title": "DevotionalDoc",
+      "description": "Daily devotional entry using public-domain WEB Scripture.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 40 },
+        "reference": { "type": "string", "maxLength": 80 },
+        "scriptureText": { "type": "string", "maxLength": 800 },
+        "translation": { "type": "string", "maxLength": 16 },
+        "readingMinutes": { "type": "integer" },
+        "message": { "type": "array" },
+        "reflectionQuestion": { "type": "string", "maxLength": 400 },
+        "prayer": { "type": "string", "maxLength": 600 },
+        "practicalStep": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published", "archived"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "reference", "scriptureText", "message", "status"]
+    },
+    "PrayerGuideDoc": {
+      "title": "PrayerGuideDoc",
+      "description": "Structured guided prayer session outline and optional ambient audio reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "focus": { "type": "string", "maxLength": 60 },
+        "durationMinutes": { "type": "integer" },
+        "scriptureRef": { "type": "string", "maxLength": 80 },
+        "sections": { "type": "array" },
+        "audioAssetId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "focus", "durationMinutes", "sections", "status"]
+    },
+    "ScriptureMemoryDoc": {
+      "title": "ScriptureMemoryDoc",
+      "description": "Verse for spaced-repetition Scripture memorisation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "maxLength": 80 },
+        "translation": { "type": "string", "maxLength": 16 },
+        "theme": { "type": "string", "enum": ["Strength", "Peace", "Wisdom", "Love", "Courage", "Hope"] },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "tierHint": { "type": "string", "enum": ["explorer", "trailblazer", "scholar"] },
+        "text": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "takeaway": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "reference", "translation", "theme", "difficulty", "text", "status"]
+    },
+    "LearningPlanDoc": {
+      "title": "LearningPlanDoc",
+      "description": "Multi-day guided Bible reading, devotional, or character study plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "durationDays": { "type": "integer" },
+        "tier": { "type": "string", "enum": ["explorer", "trailblazer", "scholar", "all"] },
+        "itemRefs": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "durationDays", "itemRefs", "status"]
+    },
+    "ChallengeDoc": {
+      "title": "ChallengeDoc",
+      "description": "Spiritual growth, prayer, or Bible trivia challenge definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["prayer", "reading", "trivia", "memory", "kindness"] },
+        "durationDays": { "type": "integer" },
+        "xpReward": { "type": "integer" },
+        "talentReward": { "type": "integer" },
+        "steps": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "category", "durationDays", "xpReward", "status"]
+    },
+    "AchievementDoc": {
+      "title": "AchievementDoc",
+      "description": "Badge/milestone definition displayed in student profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 40 },
+        "threshold": { "type": "integer" },
+        "xpReward": { "type": "integer" },
+        "iconAssetId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] }
+      },
+      "required": ["id", "title", "description", "category", "threshold", "status"]
+    },
+    "ApplicationConfigDoc": {
+      "title": "ApplicationConfigDoc",
+      "description": "Public read-only feature flags, schema version, and content version metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "schemaVersion": { "type": "integer" },
+        "contentVersion": { "type": "string", "maxLength": 32 },
+        "minSupportedClient": { "type": "string", "maxLength": 32 },
+        "featureFlags": { "type": "object" },
+        "maintenanceMode": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schemaVersion", "contentVersion", "status"]
+    },
+    "MediaAssetDoc": {
+      "title": "MediaAssetDoc",
+      "description": "Catalog record referencing an image or audio asset stored in Firebase Cloud Storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storagePath": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "folder": {
+          "type": "string",
+          "enum": [
+            "bible-stories", "bible-characters", "bible-books",
+            "devotionals", "prayer", "achievements", "scripture-cards", "audio"
+          ]
+        },
+        "contentType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "integer" },
+        "altText": { "type": "string", "maxLength": 240 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "storagePath", "folder", "contentType", "sizeBytes", "status"]
+    },
+    "AdminRoleDoc": {
+      "title": "AdminRoleDoc",
+      "description": "Trusted RBAC document keyed by Firebase Auth UID (never writable by regular users).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "editor", "moderator"] },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "grantedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["uid", "role", "grantedAt"]
+    },
+    "AdminAuditLogDoc": {
+      "title": "AdminAuditLogDoc",
+      "description": "Immutable append-only audit log for CMS changes and moderation actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["create", "update", "publish", "archive", "delete", "bulk_import", "moderation"] },
+        "targetCollection": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "PrayerRequest": {
+      "title": "PrayerRequest",
+      "description": "Community prayer wall request shared with fellow students.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": { "type": "string", "enum": ["Exams", "Family", "Faith", "Healing", "Guidance"] },
+        "tier": { "type": "string", "enum": ["explorer", "trailblazer", "scholar"] },
+        "isAnonymous": { "type": "boolean" },
+        "text": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "amenCount": { "type": "integer" },
+        "prayedCount": { "type": "integer" },
+        "prayedBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "category", "text", "amenCount", "createdAt"]
+    },
+    "Squad": {
+      "title": "Squad",
+      "description": "Student accountability squad keyed by a 6-character code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9]{6}$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "members": { "type": "array" },
+        "lastNudgeBy": { "type": "string", "maxLength": 40 },
+        "lastNudgeMessage": { "type": "string", "maxLength": 120 },
+        "lastNudgeAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "createdByUid", "members"]
+    },
+    "ArenaRoom": {
+      "title": "ArenaRoom",
+      "description": "Legacy 1v1 Arena room record preserved for compatibility.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 4, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "hostUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestUid": { "type": "string", "maxLength": 128 },
+        "tier": { "type": "string", "enum": ["explorer", "trailblazer", "scholar"] },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "hostUid", "tier", "status", "createdAt"]
+    },
+    "MultiplayerRoom": {
+      "title": "MultiplayerRoom",
+      "description": "Real-time multiplayer trivia duel or group arena room keyed by a 4-8 character alphanumeric code.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 4, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "hostUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["duel", "group"] },
+        "maxPlayers": { "type": "integer" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "difficulty": { "type": "string", "enum": ["explorer", "trailblazer", "scholar", "adaptive"] },
+        "questionCount": { "type": "integer" },
+        "timePerQuestion": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "battlePhase": { "type": "string", "enum": ["waiting", "countdown", "question", "reveal", "finished"] },
+        "questionSource": { "type": "string", "enum": ["gemini", "fallback"] },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode", "hostUid", "mode", "maxPlayers", "topic",
+        "difficulty", "questionCount", "timePerQuestion", "status",
+        "questions", "createdAt"
+      ]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Participant state inside a multiplayer room lobby.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarEmoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "tier": { "type": "string", "enum": ["explorer", "trailblazer", "scholar"] },
+        "ready": { "type": "boolean" },
+        "isHost": { "type": "boolean" },
+        "lastEmoji": { "type": "string", "maxLength": 8 },
+        "lastEmojiAt": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "avatarEmoji", "tier", "ready", "isHost"]
+    },
+    "MatchmakingEntry": {
+      "title": "MatchmakingEntry",
+      "description": "Waiting player entry in the live random 1v1 matchmaking queue.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarEmoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "tier": { "type": "string", "enum": ["explorer", "trailblazer", "scholar"] },
+        "status": { "type": "string", "enum": ["searching", "matched"] },
+        "roomCode": { "type": "string", "maxLength": 8 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "avatarEmoji", "tier", "status", "joinedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile documents scoped strictly to their owner UID."
+    },
+    "/users/{userId}/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/VerseHighlight" },
+      "description": "Personal color-highlighted Scripture verses owned by the student."
+    },
+    "/users/{userId}/prayers/{journalId}": {
+      "schema": { "$ref": "#/entities/PersonalPrayer" },
+      "description": "Private prayer requests and answered prayer testimonies owned by the student."
+    },
+    "/users/{userId}/quizHistory/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttemptDoc" },
+      "description": "Private history of completed trivia quiz attempts."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkDoc" },
+      "description": "Personal saved bookmarks across verses, stories, devotionals, and locations."
+    },
+    "/users/{userId}/completedStories/{storyId}": {
+      "schema": { "$ref": "#/entities/CompletedStoryDoc" },
+      "description": "Stories completed by the user."
+    },
+    "/users/{userId}/devotionalHistory/{devotionalId}": {
+      "schema": { "$ref": "#/entities/DevotionalHistoryDoc" },
+      "description": "Completed devotionals, bookmarks, and private devotional journal entries."
+    },
+    "/users/{userId}/prayerReflections/{reflectionId}": {
+      "schema": { "$ref": "#/entities/PrayerReflectionDoc" },
+      "description": "Private guided prayer reflection notes."
+    },
+    "/users/{userId}/memorisationProgress/{verseId}": {
+      "schema": { "$ref": "#/entities/MemorisationProgressDoc" },
+      "description": "Spaced-repetition Scripture memorisation progress."
+    },
+    "/users/{userId}/challengeProgress/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeProgressDoc" },
+      "description": "Daily progress tracking for spiritual and prayer challenges."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/UserAchievementDoc" },
+      "description": "Unlocked achievement records for the user."
+    },
+    "/users/{userId}/readingHistory/{chapterId}": {
+      "schema": { "$ref": "#/entities/ReadingHistoryDoc" },
+      "description": "Bible chapter reading completion history."
+    },
+    "/bibleQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/BibleQuestion" },
+      "description": "Publicly readable (published only) scalable Bible trivia question bank (10,000+ ready)."
+    },
+    "/questionCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/QuestionCategoryDoc" },
+      "description": "The 50 official Bible trivia category definitions."
+    },
+    "/bibleStories/{storyId}": {
+      "schema": { "$ref": "#/entities/BibleStoryDoc" },
+      "description": "Published illustrated Bible stories."
+    },
+    "/bibleCharacters/{characterId}": {
+      "schema": { "$ref": "#/entities/BibleCharacterDoc" },
+      "description": "Published Bible character profiles and lessons."
+    },
+    "/bibleBooks/{bookId}": {
+      "schema": { "$ref": "#/entities/BibleBookDoc" },
+      "description": "Published metadata for all 66 books of the Bible."
+    },
+    "/bibleEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/BibleEventDoc" },
+      "description": "Published Bible timeline events across all 11 eras."
+    },
+    "/biblicalLocations/{locationId}": {
+      "schema": { "$ref": "#/entities/BiblicalLocationDoc" },
+      "description": "Published Bible World Atlas location records."
+    },
+    "/devotionals/{devotionalId}": {
+      "schema": { "$ref": "#/entities/DevotionalDoc" },
+      "description": "Published daily devotionals."
+    },
+    "/prayerGuides/{guideId}": {
+      "schema": { "$ref": "#/entities/PrayerGuideDoc" },
+      "description": "Published guided prayer session outlines."
+    },
+    "/scriptureMemory/{verseId}": {
+      "schema": { "$ref": "#/entities/ScriptureMemoryDoc" },
+      "description": "Published Scripture memorisation verses."
+    },
+    "/learningPlans/{planId}": {
+      "schema": { "$ref": "#/entities/LearningPlanDoc" },
+      "description": "Published multi-day Bible learning and reading plans."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeDoc" },
+      "description": "Published spiritual growth and prayer challenges."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementDoc" },
+      "description": "Published achievement definitions and thresholds."
+    },
+    "/applicationConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ApplicationConfigDoc" },
+      "description": "Public read-only app configuration and content version metadata."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAssetDoc" },
+      "description": "Metadata index of images and audio stored in Cloud Storage."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRoleDoc" },
+      "description": "Trusted RBAC administrator role assignments (locked down to super_admin)."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLogDoc" },
+      "description": "Append-only CMS and moderation audit trail."
+    },
+    "/prayers/{prayerId}": {
+      "schema": { "$ref": "#/entities/PrayerRequest" },
+      "description": "Live community Prayer Wall requests readable by signed-in students."
+    },
+    "/squads/{squadCode}": {
+      "schema": { "$ref": "#/entities/Squad" },
+      "description": "Student accountability squads and encouragement nudges."
+    },
+    "/arenaRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ArenaRoom" },
+      "description": "Legacy 1v1 arena room collection preserved for backwards compatibility."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/MultiplayerRoom" },
+      "description": "Real-time multiplayer duel and group arena rooms indexed by unique code."
+    },
+    "/rooms/{roomCode}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Live players subcollection for lobby presence, ready status, emojis, and battle scores."
+    },
+    "/matchmaking_queue/{userId}": {
+      "schema": { "$ref": "#/entities/MatchmakingEntry" },
+      "description": "Live random matchmaking queue for pairing waiting players into 1v1 duels."
+    }
+  }
+}

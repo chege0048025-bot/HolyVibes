@@ -1,0 +1,636 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny everything not explicitly matched below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Shared Hardened Primitives ===
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Trusted DB-backed RBAC (never trusts client claims or bare unverified email strings).
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isSuperAdmin() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    function isValidTier(tier) {
+      return tier in ['explorer', 'trailblazer', 'scholar'];
+    }
+
+    function isValidContentStatus(status) {
+      return status in ['draft', 'in_review', 'published', 'archived'];
+    }
+
+    function isValidRhythm(r) {
+      return r is map
+        && r.keys().hasAll(['read', 'pray', 'play'])
+        && r.keys().hasOnly(['read', 'pray', 'play'])
+        && r.read is bool
+        && r.pray is bool
+        && r.play is bool;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'avatarEmoji', 'tier',
+          'xp', 'talents', 'streakCount', 'completedBooks',
+          'dailyRhythm', 'darkMode'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'avatarEmoji', 'tier',
+          'xp', 'talents', 'streakCount', 'weeklyStreak', 'weeklyXp',
+          'prayersOffered', 'answeredPrayersCount', 'duelWins', 'squadCode',
+          'completedBooks', 'completedQuests', 'completedChapters',
+          'savedStories', 'memorizedVerses', 'dailyRhythm', 'dailyRhythmDate',
+          'darkMode', 'soundMuted', 'onboarded', 'authMode', 'schemaVersion',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 400))
+        && data.avatarEmoji is string && data.avatarEmoji.size() >= 1 && data.avatarEmoji.size() <= 16
+        && isValidTier(data.tier)
+        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
+        && data.talents is int && data.talents >= 0 && data.talents <= 10000000
+        && data.streakCount is int && data.streakCount >= 0 && data.streakCount <= 36500
+        && (!('weeklyStreak' in data) || (data.weeklyStreak is int && data.weeklyStreak >= 0 && data.weeklyStreak <= 5200))
+        && (!('weeklyXp' in data) || (data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 10000000))
+        && (!('prayersOffered' in data) || (data.prayersOffered is int && data.prayersOffered >= 0 && data.prayersOffered <= 1000000))
+        && (!('answeredPrayersCount' in data) || (data.answeredPrayersCount is int && data.answeredPrayersCount >= 0 && data.answeredPrayersCount <= 1000000))
+        && (!('duelWins' in data) || (data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 1000000))
+        && (!('squadCode' in data) || data.squadCode == null || (data.squadCode is string && data.squadCode.size() <= 8))
+        && isBoundedStringList(data.completedBooks, 66)
+        && (!('completedQuests' in data) || isBoundedStringList(data.completedQuests, 100))
+        && (!('completedChapters' in data) || isBoundedStringList(data.completedChapters, 1200))
+        && (!('savedStories' in data) || isBoundedStringList(data.savedStories, 100))
+        && (!('memorizedVerses' in data) || isBoundedStringList(data.memorizedVerses, 200))
+        && isValidRhythm(data.dailyRhythm)
+        && data.darkMode is bool
+        && (!('soundMuted' in data) || data.soundMuted is bool)
+        && (!('dailyRhythmDate' in data) || (data.dailyRhythmDate is string && data.dailyRhythmDate.size() <= 16))
+        && (!('onboarded' in data) || data.onboarded is bool)
+        && (!('authMode' in data) || data.authMode in ['google', 'email', 'guest'])
+        && (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 100));
+    }
+
+    function isValidBibleQuestion(data) {
+      return data.keys().hasAll([
+          'id', 'category', 'book', 'reference', 'difficulty',
+          'difficultyLevel', 'type', 'question', 'options',
+          'correctAnswer', 'explanation', 'status'
+        ])
+        && data.keys().hasOnly([
+          'id', 'category', 'categorySlug', 'book', 'reference',
+          'difficulty', 'difficultyLevel', 'type', 'question',
+          'normalizedQuestion', 'options', 'correctAnswer',
+          'explanation', 'context', 'tags', 'source',
+          'verificationStatus', 'status', 'version',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.book is string && data.book.size() >= 2 && data.book.size() <= 40
+        && data.reference is string && data.reference.size() >= 3 && data.reference.size() <= 80
+        && data.difficulty in ['Beginner', 'Easy', 'Intermediate', 'Advanced', 'Expert']
+        && data.difficultyLevel is int && data.difficultyLevel >= 1 && data.difficultyLevel <= 5
+        && data.type in [
+          'multiple_choice', 'true_false', 'fill_blank', 'who_am_i', 'who_said_it',
+          'identify_character', 'complete_scripture', 'arrange_events', 'match_characters',
+          'match_books', 'identify_book', 'biblical_geography', 'scenario',
+          'passage_interpretation', 'chronological', 'image_identification',
+          'scripture_reference', 'find_incorrect'
+        ]
+        && data.question is string && data.question.size() >= 8 && data.question.size() <= 500
+        && data.options is list && data.options.size() >= 2 && data.options.size() <= 6 && data.options[0] is string
+        && data.correctAnswer is string && data.correctAnswer.size() >= 1 && data.correctAnswer.size() <= 200
+        && data.explanation is string && data.explanation.size() >= 15 && data.explanation.size() <= 1200
+        && (!('context' in data) || (data.context is string && data.context.size() <= 600))
+        && (!('tags' in data) || isBoundedStringList(data.tags, 20))
+        && (!('normalizedQuestion' in data) || (data.normalizedQuestion is string && data.normalizedQuestion.size() <= 500))
+        && (!('categorySlug' in data) || (data.categorySlug is string && data.categorySlug.size() <= 80))
+        && (!('source' in data) || data.source in ['curated_builtin', 'legacy_fallback', 'cms_custom', 'cms_import'])
+        && (!('verificationStatus' in data) || data.verificationStatus in ['verified', 'draft', 'needs_review'])
+        && isValidContentStatus(data.status)
+        && (!('version' in data) || (data.version is int && data.version >= 1));
+    }
+
+    function isValidGenericContent(data) {
+      return data.keys().hasAll(['id', 'status'])
+        && isValidId(data.id)
+        && isValidContentStatus(data.status)
+        && (!('title' in data) || (data.title is string && data.title.size() >= 1 && data.title.size() <= 140))
+        && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 100));
+    }
+
+    function isValidPrayerRequest(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'category', 'text', 'amenCount', 'createdAt'])
+        && data.keys().hasOnly([
+          'authorUid', 'authorName', 'isAnonymous', 'tier',
+          'category', 'text', 'amenCount', 'prayedCount', 'prayedBy', 'createdAt'
+        ])
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40
+        && (!('isAnonymous' in data) || data.isAnonymous is bool)
+        && (!('tier' in data) || isValidTier(data.tier))
+        && data.category in ['Exams', 'Family', 'Faith', 'Healing', 'Guidance']
+        && data.text is string && data.text.size() >= 5 && data.text.size() <= 400
+        && data.amenCount is int && data.amenCount >= 0 && data.amenCount <= 1000000
+        && (!('prayedCount' in data) || (data.prayedCount is int && data.prayedCount >= 0 && data.prayedCount <= 1000000))
+        && (!('prayedBy' in data) || (data.prayedBy is list && data.prayedBy.size() <= 10000));
+    }
+
+    function isValidArenaRoom(data) {
+      return data.keys().hasAll(['roomCode', 'hostUid', 'tier', 'status', 'createdAt'])
+        && data.keys().hasOnly(['roomCode', 'hostUid', 'guestUid', 'tier', 'status', 'createdAt'])
+        && data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 8
+        && data.roomCode.matches('^[A-Z0-9]+$')
+        && isValidId(data.hostUid)
+        && (!('guestUid' in data) || data.guestUid == null || isValidId(data.guestUid))
+        && isValidTier(data.tier)
+        && data.status in ['waiting', 'active', 'finished'];
+    }
+
+    // === Public Read-Only Bible Content Collections (Published Only; Admin Write) ===
+    match /bibleQuestions/{questionId} {
+      allow get: if isValidId(questionId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(questionId) && isValidBibleQuestion(incoming()) && incoming().id == questionId;
+      allow update: if isAdmin() && isValidId(questionId) && isValidBibleQuestion(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    match /questionCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(categoryId) && isValidGenericContent(incoming()) && incoming().id == categoryId;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /bibleStories/{storyId} {
+      allow get: if isValidId(storyId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(storyId) && isValidGenericContent(incoming()) && incoming().id == storyId;
+      allow delete: if isAdmin() && isValidId(storyId);
+    }
+
+    match /bibleCharacters/{characterId} {
+      allow get: if isValidId(characterId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(characterId) && isValidGenericContent(incoming()) && incoming().id == characterId;
+      allow delete: if isAdmin() && isValidId(characterId);
+    }
+
+    match /bibleBooks/{bookId} {
+      allow get: if isValidId(bookId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(bookId) && isValidGenericContent(incoming()) && incoming().id == bookId;
+      allow delete: if isAdmin() && isValidId(bookId);
+    }
+
+    match /bibleEvents/{eventId} {
+      allow get: if isValidId(eventId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(eventId) && isValidGenericContent(incoming()) && incoming().id == eventId;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /biblicalLocations/{locationId} {
+      allow get: if isValidId(locationId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(locationId) && isValidGenericContent(incoming()) && incoming().id == locationId;
+      allow delete: if isAdmin() && isValidId(locationId);
+    }
+
+    match /devotionals/{devotionalId} {
+      allow get: if isValidId(devotionalId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(devotionalId) && isValidGenericContent(incoming()) && incoming().id == devotionalId;
+      allow delete: if isAdmin() && isValidId(devotionalId);
+    }
+
+    match /prayerGuides/{guideId} {
+      allow get: if isValidId(guideId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(guideId) && isValidGenericContent(incoming()) && incoming().id == guideId;
+      allow delete: if isAdmin() && isValidId(guideId);
+    }
+
+    match /scriptureMemory/{verseId} {
+      allow get: if isValidId(verseId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(verseId) && isValidGenericContent(incoming()) && incoming().id == verseId;
+      allow delete: if isAdmin() && isValidId(verseId);
+    }
+
+    match /learningPlans/{planId} {
+      allow get: if isValidId(planId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(planId) && isValidGenericContent(incoming()) && incoming().id == planId;
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    match /challenges/{challengeId} {
+      allow get: if isValidId(challengeId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(challengeId) && isValidGenericContent(incoming()) && incoming().id == challengeId;
+      allow delete: if isAdmin() && isValidId(challengeId);
+    }
+
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(achievementId) && isValidGenericContent(incoming()) && incoming().id == achievementId;
+      allow delete: if isAdmin() && isValidId(achievementId);
+    }
+
+    match /applicationConfig/{configId} {
+      allow get: if isValidId(configId) && existing().status == 'published';
+      allow list: if resource.data.status == 'published';
+      allow create, update, delete: if isSuperAdmin() && isValidId(configId);
+    }
+
+    match /mediaAssets/{assetId} {
+      allow get: if isValidId(assetId) && (existing().status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(assetId)
+        && incoming().id == assetId
+        && incoming().storagePath is string
+        && incoming().storagePath.size() >= 5
+        && incoming().storagePath.size() <= 300
+        && incoming().sizeBytes is int
+        && incoming().sizeBytes > 0
+        && incoming().sizeBytes <= 20971520
+        && isValidContentStatus(incoming().status);
+      allow delete: if isAdmin() && isValidId(assetId);
+    }
+
+    // === Admin RBAC & Immutable Audit Trail ===
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update, delete: if isSuperAdmin() && isValidId(adminUid);
+    }
+
+    match /adminAuditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && incoming().keys().hasAll(['id', 'actorUid', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'])
+        && incoming().keys().hasOnly(['id', 'actorUid', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'])
+        && incoming().id == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().action in ['create', 'update', 'publish', 'archive', 'delete', 'bulk_import', 'moderation']
+        && incoming().targetCollection is string && incoming().targetCollection.size() <= 64
+        && incoming().targetId is string && incoming().targetId.size() <= 128
+        && incoming().summary is string && incoming().summary.size() <= 400
+        && incoming().createdAt == request.time;
+      // Immutable: audit logs may never be modified or deleted.
+      allow update, delete: if false;
+    }
+
+    // === Private Student Profile & All Learning Subcollections ===
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().xp == 0
+        && incoming().talents == 100
+        && incoming().streakCount == 1;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoURL', 'avatarEmoji', 'tier', 'xp', 'talents',
+          'streakCount', 'weeklyStreak', 'weeklyXp', 'prayersOffered',
+          'answeredPrayersCount', 'duelWins', 'squadCode', 'completedBooks',
+          'completedQuests', 'completedChapters', 'savedStories', 'memorizedVerses',
+          'dailyRhythm', 'dailyRhythmDate', 'darkMode', 'soundMuted', 'onboarded',
+          'authMode', 'schemaVersion', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /highlights/{highlightId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(highlightId)
+          && incoming().keys().hasAll(['id', 'book', 'chapter', 'verseNumber', 'color', 'verseText', 'updatedAt'])
+          && incoming().keys().hasOnly(['id', 'book', 'chapter', 'verseNumber', 'color', 'verseText', 'updatedAt'])
+          && incoming().id == highlightId
+          && incoming().book is string && incoming().book.size() >= 1 && incoming().book.size() <= 40
+          && incoming().chapter is int && incoming().chapter >= 1 && incoming().chapter <= 150
+          && incoming().verseNumber is int && incoming().verseNumber >= 1 && incoming().verseNumber <= 200
+          && incoming().color in ['gold', 'sage', 'coral', 'amethyst']
+          && incoming().verseText is string && incoming().verseText.size() >= 1 && incoming().verseText.size() <= 800;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(highlightId);
+      }
+
+      match /prayers/{journalId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(journalId)
+          && incoming().keys().hasAll(['id', 'uid', 'text', 'category', 'status', 'createdAt'])
+          && incoming().keys().hasOnly(['id', 'uid', 'text', 'category', 'status', 'createdAt', 'answeredAt', 'testimonyNote'])
+          && incoming().id == journalId
+          && incoming().uid == request.auth.uid
+          && incoming().text is string && incoming().text.size() >= 3 && incoming().text.size() <= 600
+          && incoming().category in ['Exams', 'Family', 'Faith', 'Healing', 'Guidance']
+          && incoming().status in ['praying', 'answered']
+          && (!('testimonyNote' in incoming()) || (incoming().testimonyNote is string && incoming().testimonyNote.size() <= 400));
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(journalId);
+      }
+
+      match /quizHistory/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(attemptId)
+          && incoming().id == attemptId
+          && incoming().uid == request.auth.uid
+          && incoming().topic is string && incoming().topic.size() <= 100
+          && incoming().totalQuestions is int && incoming().totalQuestions >= 1 && incoming().totalQuestions <= 100
+          && incoming().correctCount is int && incoming().correctCount >= 0 && incoming().correctCount <= incoming().totalQuestions;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(attemptId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(bookmarkId)
+          && incoming().id == bookmarkId
+          && incoming().uid == request.auth.uid
+          && incoming().itemType in ['verse', 'devotional', 'story', 'character', 'location']
+          && incoming().itemRef is string && incoming().itemRef.size() >= 1 && incoming().itemRef.size() <= 160;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      match /completedStories/{storyId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(storyId)
+          && incoming().storyId == storyId
+          && incoming().uid == request.auth.uid;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(storyId);
+      }
+
+      match /devotionalHistory/{devotionalId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(devotionalId)
+          && incoming().devotionalId == devotionalId
+          && incoming().uid == request.auth.uid
+          && (!('journalText' in incoming()) || (incoming().journalText is string && incoming().journalText.size() <= 2000));
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(devotionalId);
+      }
+
+      match /prayerReflections/{reflectionId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(reflectionId)
+          && incoming().id == reflectionId
+          && incoming().uid == request.auth.uid
+          && incoming().text is string && incoming().text.size() >= 1 && incoming().text.size() <= 1500;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(reflectionId);
+      }
+
+      match /memorisationProgress/{verseId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(verseId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(verseId)
+          && incoming().verseId == verseId
+          && incoming().uid == request.auth.uid
+          && incoming().repetitions is int && incoming().repetitions >= 0
+          && incoming().intervalDays is int && incoming().intervalDays >= 0;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(verseId);
+      }
+
+      match /challengeProgress/{challengeId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(challengeId)
+          && incoming().challengeId == challengeId
+          && incoming().uid == request.auth.uid
+          && incoming().completedDays is list && incoming().completedDays.size() <= 366;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(challengeId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId)
+          && isValidId(userId) && isValidId(achievementId)
+          && incoming().achievementId == achievementId
+          && incoming().uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /readingHistory/{chapterId} {
+        allow get, list: if isOwner(userId) && isValidId(userId);
+        allow create, update: if isOwner(userId)
+          && isValidId(userId) && isValidId(chapterId)
+          && incoming().chapterId == chapterId
+          && incoming().uid == request.auth.uid
+          && incoming().book is string && incoming().book.size() >= 1 && incoming().book.size() <= 40
+          && incoming().chapter is int && incoming().chapter >= 1 && incoming().chapter <= 150;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(chapterId);
+      }
+    }
+
+    // === Community Prayer Wall ===
+    match /prayers/{prayerId} {
+      allow get: if isSignedIn() && isValidId(prayerId);
+      allow list: if isSignedIn() && resource.data.amenCount >= 0;
+      allow create: if isSignedIn()
+        && isValidId(prayerId)
+        && isValidPrayerRequest(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().amenCount == 0
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(prayerId)
+        && isValidPrayerRequest(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin()
+          || (incoming().diff(existing()).affectedKeys().hasOnly(['amenCount', 'prayedCount', 'prayedBy'])
+              && incoming().amenCount == existing().amenCount + 1)
+        );
+      allow delete: if isSignedIn() && isValidId(prayerId) && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // === Accountability Squads ===
+    match /squads/{squadCode} {
+      allow get: if isSignedIn() && squadCode.matches('^[A-Z0-9]{6}$');
+      allow create: if isSignedIn()
+        && squadCode.matches('^[A-Z0-9]{6}$')
+        && incoming().code == squadCode
+        && incoming().createdByUid == request.auth.uid
+        && incoming().name is string && incoming().name.size() >= 2 && incoming().name.size() <= 40
+        && incoming().members is list && incoming().members.size() >= 1 && incoming().members.size() <= 30;
+      allow update: if isSignedIn()
+        && squadCode.matches('^[A-Z0-9]{6}$')
+        && incoming().code == existing().code
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'members', 'lastNudgeBy', 'lastNudgeMessage', 'lastNudgeAt', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && (existing().createdByUid == request.auth.uid || isAdmin());
+    }
+
+    // === Legacy 1v1 Arena Rooms ===
+    match /arenaRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn() && resource.data.status in ['waiting', 'active'];
+      allow create: if isSignedIn()
+        && isValidId(roomId)
+        && isValidArenaRoom(incoming())
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(roomId)
+        && isValidArenaRoom(incoming())
+        && existing().status != 'finished'
+        && incoming().hostUid == existing().hostUid
+        && incoming().roomCode == existing().roomCode
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin()
+          || (existing().status == 'waiting' && incoming().status == 'active'
+              && incoming().guestUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['guestUid', 'status']))
+          || (existing().hostUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+        );
+      allow delete: if isSignedIn() && isValidId(roomId) && (existing().hostUid == request.auth.uid || isAdmin());
+    }
+
+    // === Real-Time Multiplayer Challenge Rooms ===
+    match /rooms/{roomCode} {
+      allow get: if isSignedIn() && roomCode.matches('^[A-Z0-9]{4,8}$');
+      allow list: if isSignedIn() && resource.data.status == 'waiting' && resource.data.mode == 'duel';
+      allow create: if isSignedIn()
+        && roomCode.matches('^[A-Z0-9]{4,8}$')
+        && incoming().hostUid == request.auth.uid
+        && incoming().roomCode == roomCode
+        && incoming().mode in ['duel', 'group']
+        && incoming().status in ['waiting', 'playing']
+        && incoming().questionCount in [5, 10, 15]
+        && incoming().timePerQuestion in [10, 20, 30]
+        && incoming().questions is list
+        && incoming().questions.size() <= 15
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && roomCode.matches('^[A-Z0-9]{4,8}$')
+        && existing().status != 'finished'
+        && incoming().hostUid == existing().hostUid
+        && incoming().roomCode == existing().roomCode
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin()
+          || (existing().hostUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'battlePhase', 'currentQuestionIndex', 'phaseStartedAt', 'phaseEndsAt',
+            'fastestPlayerUid', 'fastestPlayerName', 'fastestAnswerMs',
+            'matchId', 'questions', 'questionSource', 'updatedAt'
+          ]))
+          || (existing().status == 'playing' && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'battlePhase', 'currentQuestionIndex', 'phaseStartedAt', 'phaseEndsAt',
+            'fastestPlayerUid', 'fastestPlayerName', 'fastestAnswerMs', 'updatedAt'
+          ]))
+        );
+      allow delete: if isSignedIn() && (existing().hostUid == request.auth.uid || isAdmin());
+
+      match /players/{playerId} {
+        allow get: if isSignedIn() && isValidId(playerId);
+        allow list: if isSignedIn() && resource.data.uid is string;
+        allow create: if isSignedIn()
+          && isValidId(playerId)
+          && playerId == request.auth.uid
+          && incoming().uid == request.auth.uid
+          && incoming().displayName is string && incoming().displayName.size() <= 40
+          && incoming().ready is bool;
+        allow update: if isSignedIn()
+          && isValidId(playerId)
+          && incoming().uid == existing().uid
+          && (
+            (playerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+              'ready', 'lastEmoji', 'lastEmojiAt',
+              'score', 'correctCount', 'answeredCount', 'totalAnswerMs',
+              'lastAnsweredIndex', 'lastAnswerChoice', 'lastAnswerCorrect',
+              'lastAnswerMs', 'lastPointsAwarded', 'currentStreak', 'bestStreak'
+            ]))
+            || (get(/databases/$(database)/documents/rooms/$(roomCode)).data.hostUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'score', 'correctCount', 'answeredCount', 'totalAnswerMs',
+                'lastAnsweredIndex', 'lastAnswerChoice', 'lastAnswerCorrect',
+                'lastAnswerMs', 'lastPointsAwarded', 'currentStreak', 'bestStreak'
+              ]))
+          );
+        allow delete: if isSignedIn() && isValidId(playerId) && playerId == request.auth.uid;
+      }
+    }
+
+    // === Live Random Matchmaking Queue ===
+    match /matchmaking_queue/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.status in ['searching', 'matched'];
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'searching'
+        && incoming().displayName is string && incoming().displayName.size() <= 40;
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && incoming().uid == existing().uid
+        && (
+          userId == request.auth.uid
+          || (existing().status == 'searching' && incoming().status == 'matched'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'roomCode', 'matchedAt']))
+        );
+      allow delete: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || existing().status == 'searching');
+    }
+  }
+}

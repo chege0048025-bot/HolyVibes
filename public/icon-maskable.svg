@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6A11DF"/>
+      <stop offset="56%" stop-color="#B51CE9"/>
+      <stop offset="100%" stop-color="#FF8A32"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#FF8A32"/>
+      <stop offset="55%" stop-color="#F5BD43"/>
+      <stop offset="100%" stop-color="#FFF6D6"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed gradient background with 18% safe-zone padding around glyph -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(86, 86) scale(0.664)">
+    <path d="M256 96C290.6 152 341.3 194.6 341.3 272C341.3 330.6 304 381.3 256 394.6C208 381.3 170.6 330.6 170.6 272C170.6 221.3 200 178.6 221.3 149.3C224 173.3 233.6 185.6 241 190.9C239 154.6 244.3 120 256 96Z" fill="url(#flame)" opacity="0.95"/>
+    <path d="M240 138.6H272V224H330.6V256H272V368H240V256H181.3V224H240V138.6Z" fill="#FFFFFF"/>
+    <path d="M256 225.6L270.4 240L256 254.4L241.6 240L256 225.6Z" fill="#7515E8"/>
+  </g>
+</svg>

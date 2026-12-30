@@ -1,0 +1,92 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Trusted RBAC lookup against Firestore /admins/{uid}
+    function isAdmin() {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function isSafeImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    function isSafeAudio() {
+      return request.resource.size > 0
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType.matches('audio/(mpeg|mp3|wav|ogg|m4a|mp4|webm)');
+    }
+
+    // Public read-only HolyVibe imagery (admin upload/delete only; SVG blocked to prevent XSS)
+    match /holy-vibe/bible-stories/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/bible-characters/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/bible-books/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/devotionals/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/prayer/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/achievements/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    match /holy-vibe/scripture-cards/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage();
+      allow delete: if isAdmin();
+    }
+
+    // Public read-only HolyVibe devotional & Scripture audio (admin upload/delete only)
+    match /holy-vibe/audio/{assetFile} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeAudio();
+      allow delete: if isAdmin();
+    }
+
+    // Private per-user uploads (e.g., future custom avatar photo)
+    match /holy-vibe/user-content/{userId}/{assetFile} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) && isSafeImage();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+  }
+}

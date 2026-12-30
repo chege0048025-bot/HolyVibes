@@ -1,0 +1,6 @@
+{
+  "name": "Holy Vibe",
+  "description": "A modern, gamified Christian Bible study, daily prayer, and real-time multiplayer trivia sanctuary for school and university students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

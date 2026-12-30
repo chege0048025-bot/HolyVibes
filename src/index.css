@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --hv-canvas: #FFF9F6;
+    --hv-lavender: #F5EEFF;
+    --hv-surface: #FFFFFF;
+    --hv-surface-muted: #F7F2FA;
+    --hv-border: #EEE5F2;
+    --hv-text: #171321;
+    --hv-text-muted: #777180;
+    --hv-purple: #7515E8;
+    --hv-violet: #8B20F5;
+    --hv-deep-purple: #4B168D;
+    --hv-magenta: #D62BEA;
+    --hv-soft-pink: #F5DDF5;
+    --hv-orange: #FF8A32;
+    --hv-gold: #F5BD43;
+    --hv-sage: #10B981;
+    --hv-coral: #FF8A32;
+    --hv-amethyst: #7515E8;
+    --hv-shadow-card: 0 10px 30px -12px rgba(75, 22, 141, 0.10), 0 2px 8px -2px rgba(23, 19, 33, 0.04);
+    --hv-shadow-elevated: 0 20px 44px -16px rgba(117, 21, 232, 0.22), 0 6px 16px -4px rgba(75, 22, 141, 0.08);
+    --hv-shadow-cta: 0 12px 26px -8px rgba(145, 24, 234, 0.42), 0 4px 12px -2px rgba(255, 138, 50, 0.28);
+  }
+
+  .dark {
+    --hv-canvas: #110C1D;
+    --hv-lavender: #1D1533;
+    --hv-surface: #1B142C;
+    --hv-surface-muted: #251B3D;
+    --hv-border: rgba(214, 174, 255, 0.14);
+    --hv-text: #F8F4FF;
+    --hv-text-muted: #B8ADC9;
+    --hv-shadow-card: 0 14px 36px -14px rgba(6, 3, 14, 0.55), 0 2px 10px -2px rgba(117, 21, 232, 0.12);
+    --hv-shadow-elevated: 0 22px 48px -16px rgba(117, 21, 232, 0.34), 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+    --hv-shadow-cta: 0 14px 30px -8px rgba(181, 28, 233, 0.48), 0 4px 14px -2px rgba(255, 138, 50, 0.3);
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--hv-canvas);
+    color: var(--hv-text);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+}
+
+.font-scripture {
+  font-family: 'Lora', Georgia, Cambria, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature HolyVibe gradients echoing vibrant purple-magenta-orange palette */
+.hv-gradient-cta {
+  background-image: linear-gradient(96deg, #7B1CFA 0%, #B720EE 48%, #F0359B 72%, #FF8E34 100%);
+  box-shadow: 0 14px 28px -10px rgba(140, 26, 238, 0.48), 0 4px 14px -4px rgba(255, 138, 50, 0.34);
+}
+
+.hv-gradient-cta:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 18px 34px -10px rgba(140, 26, 238, 0.56), 0 6px 18px -4px rgba(255, 138, 50, 0.38);
+}
+
+.hv-gradient-purple {
+  background-image: linear-gradient(135deg, #7515E8 0%, #A320EE 60%, #D62BEA 100%);
+}
+
+.hv-gradient-hero {
+  background-image: linear-gradient(130deg, #2B0C5E 0%, #5214A8 38%, #8B1DF0 72%, #E231D1 100%);
+}
+
+.hv-gradient-pastel {
+  background-image: linear-gradient(135deg, #F6EBFF 0%, #FCE8F7 52%, #FFF1E7 100%);
+}
+
+.dark .hv-gradient-pastel {
+  background-image: linear-gradient(135deg, rgba(117, 21, 232, 0.30) 0%, rgba(214, 43, 234, 0.20) 56%, rgba(255, 138, 50, 0.14) 100%);
+}
+
+.hv-gradient-gold {
+  background-image: linear-gradient(135deg, #F5BD43 0%, #FF8A32 100%);
+}
+
+/* Soft rounded surfaces */
+.hv-card {
+  background-color: var(--hv-surface);
+  border: 1px solid var(--hv-border);
+  box-shadow: var(--hv-shadow-card);
+}
+
+.hv-card-muted {
+  background-color: var(--hv-surface-muted);
+  border: 1px solid var(--hv-border);
+}
+
+.hv-card-elevated {
+  background-color: var(--hv-surface);
+  border: 1px solid var(--hv-border);
+  box-shadow: var(--hv-shadow-elevated);
+}
+
+.hv-glass {
+  background-color: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(235, 223, 245, 0.92);
+  box-shadow: var(--hv-shadow-card);
+}
+
+.dark .hv-glass {
+  background-color: rgba(27, 20, 44, 0.82);
+  border: 1px solid rgba(214, 174, 255, 0.18);
+}
+
+.hv-pill-secondary {
+  background-color: #FFFFFF;
+  color: #171321;
+  border: 1.5px solid #DFCEF3;
+  box-shadow: 0 8px 20px -12px rgba(75, 22, 141, 0.22);
+}
+
+.dark .hv-pill-secondary {
+  background-color: #211837;
+  color: #F8F4FF;
+  border: 1.5px solid rgba(214, 174, 255, 0.26);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Vibrant organic ambient canvas backdrop matching reference aura */
+.hv-ambient-bg {
+  background-color: var(--hv-canvas);
+  background-image:
+    radial-gradient(720px 460px at 6% 2%, rgba(196, 75, 255, 0.16), transparent 60%),
+    radial-gradient(620px 440px at 94% 4%, rgba(255, 142, 56, 0.19), transparent 58%),
+    radial-gradient(680px 520px at 84% 46%, rgba(139, 32, 245, 0.11), transparent 62%),
+    radial-gradient(600px 500px at 10% 72%, rgba(245, 189, 67, 0.12), transparent 62%),
+    radial-gradient(540px 420px at 50% 96%, rgba(214, 43, 234, 0.10), transparent 65%);
+}
+
+.dark .hv-ambient-bg {
+  background-color: var(--hv-canvas);
+  background-image:
+    radial-gradient(700px 460px at 8% 3%, rgba(117, 21, 232, 0.32), transparent 60%),
+    radial-gradient(580px 400px at 94% 6%, rgba(214, 43, 234, 0.20), transparent 60%),
+    radial-gradient(640px 520px at 82% 56%, rgba(255, 138, 50, 0.12), transparent 64%),
+    radial-gradient(520px 460px at 14% 84%, rgba(75, 22, 141, 0.26), transparent 64%);
+}
+
+.hv-shadow-nav {
+  box-shadow: 0 12px 34px -10px rgba(75, 22, 141, 0.22), 0 2px 10px -2px rgba(23, 19, 33, 0.08);
+}
+
+.dark .hv-shadow-nav {
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(214, 174, 255, 0.12);
+}
+
+.hv-wave-gradient {
+  background-image: linear-gradient(180deg, #7B1CFA 0%, #D62BEA 55%, #FF8A32 100%);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Soft sanctuary glow animation for emblem */
+@keyframes hv-aura {
+  0%, 100% { opacity: 0.48; transform: scale(1); }
+  50% { opacity: 0.82; transform: scale(1.06); }
+}
+
+.animate-hv-aura {
+  animation: hv-aura 4.8s ease-in-out infinite;
+}
+
+/* Gentle waveform pulse for Sanctuary audio strip */
+@keyframes hv-wave {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.68; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.animate-hv-wave {
+  animation: hv-wave 1.15s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(117, 21, 232, 0.24);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(117, 21, 232, 0.44);
+}
