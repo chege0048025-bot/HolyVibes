@@ -1,4 +1,4 @@
-import { FALLBACK_TRIVIA_BANK, QUEST_REGIONS } from '../data/triviaBank';
+import { FALLBACK_TRIVIA_BANK, QUEST_REGIONS } from '../data/triviaBank.ts';
 import type { ArenaQuestion, PowerUpType, StudentTier } from '../types/holyVibe';
 
 export const QUESTION_TIMER_SECONDS = 20;

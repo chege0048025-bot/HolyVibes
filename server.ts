@@ -336,6 +336,32 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, aiConfigured: Boolean(getGeminiClient()) });
 });
 
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  const packageName = (process.env.ANDROID_PACKAGE_NAME || 'com.holyvibe.app').trim();
+  const rawFingerprints = (process.env.ANDROID_CERT_SHA256 || '')
+    .split(',')
+    .map((fp) => fp.trim())
+    .filter(Boolean);
+
+  if (rawFingerprints.length === 0) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.json([]);
+    return;
+  }
+
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: {
+        namespace: 'android_app',
+        package_name: packageName,
+        sha256_cert_fingerprints: rawFingerprints,
+      },
+    },
+  ]);
+});
+
 app.post('/api/bible/reflect', async (req, res) => {
   try {
     const ai = getGeminiClient();
@@ -1702,7 +1728,11 @@ async function startServer() {
   } else {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/.well-known/')) {
+        res.status(404).json({ error: 'Not found' });
+        return;
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

@@ -308,7 +308,7 @@ export function WelcomeScreen({
             </div>
             <div className="rounded-[20px] bg-[#FCEAF8] dark:bg-[#331B3C] p-3.5 text-center border border-white/80 dark:border-white/10">
               <BookOpen className="h-5 w-5 text-[#D62BEA] mx-auto" aria-hidden="true" />
-              <p className="mt-1.5 font-display text-xs font-bold text-[#171321] dark:text-white">350+ Trivia</p>
+              <p className="mt-1.5 font-display text-xs font-bold text-[#171321] dark:text-white">110+ Trivia</p>
               <p className="text-[11px] text-[#777180] dark:text-[#B8ADC9]">9 Plans</p>
             </div>
             <div className="rounded-[20px] bg-[#F2E9FF] dark:bg-[#281C45] p-3.5 text-center border border-white/80 dark:border-white/10">
@@ -317,6 +317,15 @@ export function WelcomeScreen({
               <p className="text-[11px] text-[#777180] dark:text-[#B8ADC9]">Install free</p>
             </div>
           </div>
+
+          <p className="mt-4 text-center text-[11px] text-[#777180] dark:text-[#B8ADC9]">
+            <a
+              href="/privacy.html"
+              className="underline decoration-[#7515E8]/40 underline-offset-2 hover:text-[#7515E8] dark:hover:text-[#D8B4FE] transition-colors"
+            >
+              Privacy Policy
+            </a>
+          </p>
         </section>
       </main>
 

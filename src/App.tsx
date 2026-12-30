@@ -211,7 +211,24 @@ export default function App() {
     return typeof saved?.soundMuted === 'boolean' ? saved.soundMuted : isSoundMuted();
   });
 
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    if (typeof window === 'undefined') return 'home';
+    try {
+      const requested = new URLSearchParams(window.location.search).get('tab');
+      if (
+        requested === 'home' ||
+        requested === 'arena' ||
+        requested === 'bible' ||
+        requested === 'pray' ||
+        requested === 'profile'
+      ) {
+        return requested;
+      }
+    } catch {
+      // Ignore malformed search query
+    }
+    return 'home';
+  });
   const [bibleInitialSection, setBibleInitialSection] = useState<BibleSubTab>('read');
   const [profileInitialSection, setProfileInitialSection] = useState<ProfileSubTab>('overview');
   const [dailyInspirationOpen, setDailyInspirationOpen] = useState(false);
